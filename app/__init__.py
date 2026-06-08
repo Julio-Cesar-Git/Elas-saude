@@ -15,8 +15,20 @@ def create_app():
     app = Flask(__name__, template_folder='../templates', static_folder='../static')
     
     app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'default-key')
-    app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL')
+    
+    # --------------------------------------------------------------------------
+    # AJUSTE DA CONEXÃO COM O BANCO DE DADOS
+    # --------------------------------------------------------------------------
+    # Captura a URL fornecida pelo Render. Se não encontrar, usa o seu link diretamente.
+    db_url = os.environ.get('DATABASE_URL', 'postgresql://julio:ZSSuPmD3kc8cLVPtrdF63jrsqGw0yfYD@dpg-d8jjlu48aovs73d3egk0-a/elassaude')
+    
+    # Correção preventiva: O SQLAlchemy exige "postgresql://" em vez de "postgres://"
+    if db_url and db_url.startswith("postgres://"):
+        db_url = db_url.replace("postgres://", "postgresql://", 1)
+        
+    app.config['SQLALCHEMY_DATABASE_URI'] = db_url
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+    # --------------------------------------------------------------------------
 
     db.init_app(app)
     app.register_blueprint(main_bp)
